@@ -711,6 +711,7 @@ body.dark .feed-cell-drop{background:#1A1535!important}
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 ALTER TABLE dashboard_data ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "allow_all" ON dashboard_data;
 CREATE POLICY "allow_all" ON dashboard_data
   FOR ALL TO anon USING (true) WITH CHECK (true);</pre>
           </div>
