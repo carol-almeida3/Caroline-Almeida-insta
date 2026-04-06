@@ -684,6 +684,15 @@ body.dark .feed-cell-drop{background:#1A1535!important}
             <button class="btn btn-s" onclick="syncManual()">🔄 Sincronizar Agora</button>
             <button class="btn btn-d btn-sm" onclick="desconectarCloud()">Desconectar</button>
           </div>
+          <div class="fg" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+            <label class="fl">🤖 Chave da API Claude (IA)</label>
+            <div style="display:flex;gap:6px">
+              <input class="fi" id="claude-key" placeholder="sk-ant-..." type="password" style="flex:1;font-size:12px;font-family:monospace">
+              <button class="btn btn-g btn-sm" onclick="togglePasswordVis('claude-key')">👁</button>
+            </div>
+            <div style="font-size:12px;color:var(--mid);margin-top:4px">Necessária para usar Sugestões de Pauta e Insights com IA. Obtenha em <a href="https://console.anthropic.com" target="_blank" style="color:var(--azul)">console.anthropic.com</a></div>
+            <button class="btn btn-p btn-sm" style="margin-top:8px" onclick="salvarClaudeKey()">💾 Salvar Chave</button>
+          </div>
           <div id="cloud-cfg-result" style="margin-top:10px"></div>
           <div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:var(--rs);font-size:12px;color:var(--mid);line-height:1.65">
             <b>Como criar sua conta gratuita no Supabase:</b><br>
@@ -2910,9 +2919,11 @@ Responda APENAS em JSON válido, sem markdown, no seguinte formato (array de 7 o
 ]`;
 
   try{
+    const _ck=localStorage.getItem('_claude_key')||'';
+    if(!_ck) throw new Error('Chave da API Claude não configurada. Vá em Configurações e adicione sua chave.');
     const resp=await fetch('https://api.anthropic.com/v1/messages',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','x-api-key':_ck,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({
         model:'claude-sonnet-4-20250514',
         max_tokens:2000,
@@ -3589,9 +3600,11 @@ async function generateInsight(){
   const redesAtivas=Object.entries(c.redes||{}).filter(([,v])=>v).map(([k])=>k);
 
   try{
+    const _ck=localStorage.getItem('_claude_key')||'';
+    if(!_ck) throw new Error('Chave da API Claude não configurada. Vá em Configurações e adicione sua chave.');
     const resp=await fetch('https://api.anthropic.com/v1/messages',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','x-api-key':_ck,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({
         model:'claude-sonnet-4-20250514',
         max_tokens:1000,
@@ -3721,6 +3734,13 @@ async function syncManual(){
   }
 }
 
+function salvarClaudeKey(){
+  const key=document.getElementById('claude-key')?.value.trim();
+  if(!key||!key.startsWith('sk-ant-')) return toast('Chave inválida — deve começar com sk-ant-','err');
+  localStorage.setItem('_claude_key',key);
+  toast('Chave Claude salva! ✓','ok');
+}
+
 function desconectarCloud(){
   if(!confirm('Desconectar da nuvem? Os dados locais são mantidos.')) return;
   localStorage.removeItem('_sb_url');
@@ -3748,6 +3768,8 @@ function renderConfig(){
     if(urlEl) urlEl.value=CLOUD.url();
     if(keyEl) keyEl.value=CLOUD.key();
   }
+  const claudeEl=document.getElementById('claude-key');
+  if(claudeEl) claudeEl.value=localStorage.getItem('_claude_key')||'';
 
   const clients=getClients();
   const el=document.getElementById('config-clients-list');
