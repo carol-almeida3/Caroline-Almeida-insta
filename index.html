@@ -2579,8 +2579,26 @@ function tabIA(c){
               </button>
             </div>
             ${cfg.lastSync?`<div style="font-size:11px;color:var(--light);margin-top:8px">Última sync: ${new Date(cfg.lastSync).toLocaleString('pt-BR')}</div>`:''}
-            <div style="margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:var(--rs);font-size:12px;color:var(--mid)">
-              <b>Como obter o token:</b> Acesse <a href="https://developers.facebook.com/tools/explorer/" target="_blank" style="color:var(--azul)">Graph API Explorer</a> → selecione seu app → gere um token com permissões <code>instagram_basic</code>, <code>instagram_manage_insights</code>, <code>pages_read_engagement</code>
+            <div style="margin-top:12px;padding:14px 16px;background:var(--bg);border-radius:var(--rs);font-size:12px;color:var(--mid)">
+              <b style="font-size:13px;color:var(--text)">📋 Como obter o token — passo a passo:</b>
+              <ol style="margin-top:10px;padding-left:18px;line-height:2">
+                <li>Acesse o <a href="https://developers.facebook.com/tools/explorer/" target="_blank" style="color:var(--azul);font-weight:600">Graph API Explorer</a></li>
+                <li>No canto superior direito, clique em <b>"Meta App"</b> e selecione o seu app na lista</li>
+                <li>Clique em <b>"Gerar token de acesso"</b> (ou <em>Generate Access Token</em>)</li>
+                <li>Na janela de permissões, marque as 3 permissões abaixo:
+                  <div style="margin:6px 0 4px;display:flex;flex-wrap:wrap;gap:6px">
+                    <code style="background:#E3F2FD;color:#1565C0;padding:2px 8px;border-radius:6px">instagram_basic</code>
+                    <code style="background:#E3F2FD;color:#1565C0;padding:2px 8px;border-radius:6px">instagram_manage_insights</code>
+                    <code style="background:#E3F2FD;color:#1565C0;padding:2px 8px;border-radius:6px">pages_read_engagement</code>
+                  </div>
+                </li>
+                <li>Clique em <b>"Gerar token"</b> e autorize no popup do Facebook</li>
+                <li>Copie o token gerado e cole no campo <b>"Meta Access Token"</b> acima</li>
+                <li>Para o <b>Instagram Business Account ID</b>: no Explorer, faça uma requisição GET para <code>me/accounts</code>, depois clique na página conectada e busque o campo <code>instagram_business_account → id</code></li>
+              </ol>
+              <div style="margin-top:8px;padding:8px 10px;background:#FFF8E1;border-radius:6px;color:#7B5800;border-left:3px solid var(--amarelo)">
+                ⚠️ O token gerado pelo Explorer expira em ~1h. Para produção, gere um <b>token de longa duração</b> (60 dias) pela API ou use o token de sistema do Business Manager.
+              </div>
             </div>
           </div>
           <div id="meta-sync-result"></div>
